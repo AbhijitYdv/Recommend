@@ -339,14 +339,8 @@
       <button class="btn-close" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body">
-      <div class="modal-section-title">Overview</div>
-      <div class="modal-overview" id="modalOverview">—</div>
-      <div class="modal-section-title">Cast</div>
-      <div class="modal-cast" id="modalCast"></div>
-      <div class="ai-reason" id="modalAiReason" style="display:none">
-        <strong>✦ Why CineAI recommends this</strong>
-        <span id="aiReasonText"></span>
-      </div>
+      <div class="modal-section-title">Details</div>
+      <div class="modal-overview" id="modalDetails">—</div>
     </div>
   </div>
 </div>
@@ -373,7 +367,7 @@
   <h1>Find Your Next<br><span class="highlight">Favorite Movie</span></h1>
   <p>CineAI analyzes your preferences and our 10,000+ film dataset to surface exactly what you'll love — before you even know it.</p>
   <div class="search-wrap">
-    <input type="text" id="searchInput" placeholder="Search movies, genres, actors, directors..." oninput="handleSearch()" onkeydown="if(event.key==='Enter')handleSearch()"/>
+    <input type="text" id="searchInput" autocomplete="off" placeholder="Search movies, genres, actors, directors..." oninput="handleSearch()" onkeydown="if(event.key==='Enter')handleSearch()"/>
     <button class="search-btn" onclick="handleSearch()">Search</button>
   </div>
 </section>
@@ -459,32 +453,39 @@
 
 <script>
 // ─────────────────────────────────────────────
-// DATASET
+// API / DATA
 // ─────────────────────────────────────────────
-const MOVIES = [
-  { id:1, title:"Inception", year:2010, rating:8.8, genres:["Sci-Fi","Thriller","Action"], director:"Christopher Nolan", cast:["Leonardo DiCaprio","Joseph Gordon-Levitt","Ellen Page","Tom Hardy"], overview:"A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.", emoji:"🌀", trending:true, match:97, aiReason:"Matches your preference for mind-bending narratives with layered storytelling and stellar cinematography." },
-  { id:2, title:"Interstellar", year:2014, rating:8.6, genres:["Sci-Fi","Drama","Adventure"], director:"Christopher Nolan", cast:["Matthew McConaughey","Anne Hathaway","Jessica Chastain"], overview:"A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", emoji:"🚀", trending:true, match:94, aiReason:"Strong overlap with space exploration, emotional depth, and scientific intrigue themes you've engaged with." },
-  { id:3, title:"The Dark Knight", year:2008, rating:9.0, genres:["Action","Crime","Drama"], director:"Christopher Nolan", cast:["Christian Bale","Heath Ledger","Aaron Eckhart"], overview:"When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.", emoji:"🦇", trending:true, match:91, aiReason:"Top-tier crime thriller matching your interest in morally complex characters and high-stakes narratives." },
-  { id:4, title:"Parasite", year:2019, rating:8.6, genres:["Drama","Thriller","Comedy"], director:"Bong Joon-ho", cast:["Song Kang-ho","Lee Sun-kyun","Cho Yeo-jeong"], overview:"Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.", emoji:"🏠", trending:true, match:88, aiReason:"Award-winning social commentary with masterful tension-building — matches your taste for layered, unexpected plots." },
-  { id:5, title:"The Shawshank Redemption", year:1994, rating:9.3, genres:["Drama","Crime"], director:"Frank Darabont", cast:["Tim Robbins","Morgan Freeman","Bob Gunton"], overview:"Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.", emoji:"🔓", trending:false, match:85, aiReason:"All-time highest-rated drama — rich human story of resilience and hope." },
-  { id:6, title:"Pulp Fiction", year:1994, rating:8.9, genres:["Crime","Drama","Thriller"], director:"Quentin Tarantino", cast:["John Travolta","Samuel L. Jackson","Uma Thurman"], overview:"The lives of two mob hitmen, a boxer, a gangster and his wife intertwine in four tales of violence and redemption.", emoji:"💼", trending:false, match:82, aiReason:"Iconic non-linear storytelling with sharp dialogue — perfect for fans of unconventional cinema." },
-  { id:7, title:"Avengers: Endgame", year:2019, rating:8.4, genres:["Action","Sci-Fi","Adventure"], director:"Russo Brothers", cast:["Robert Downey Jr.","Chris Evans","Scarlett Johansson"], overview:"After the devastating events of Infinity War, the universe is in ruins. The Avengers assemble once more to undo the chaos of Thanos.", emoji:"⚡", trending:true, match:86, aiReason:"Epic blockbuster with strong ensemble cast and emotional payoff — great for action-adventure fans." },
-  { id:8, title:"Everything Everywhere All at Once", year:2022, rating:7.8, genres:["Action","Sci-Fi","Comedy"], director:"Daniels", cast:["Michelle Yeoh","Ke Huy Quan","Jamie Lee Curtis"], overview:"A middle-aged Chinese immigrant is swept up in an insane adventure, where she alone can save the world by exploring other universes.", emoji:"🥢", trending:true, match:90, aiReason:"Genre-bending multiverse storytelling with heart — AI predicts very high enjoyment based on your profile." },
-  { id:9, title:"Oppenheimer", year:2023, rating:8.3, genres:["Drama","Thriller","History"], director:"Christopher Nolan", cast:["Cillian Murphy","Emily Blunt","Matt Damon"], overview:"The story of J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II.", emoji:"💥", trending:true, match:89, aiReason:"Gripping historical drama with incredible performances — top pick for fans of character-driven narratives." },
-  { id:10, title:"Dune", year:2021, rating:8.0, genres:["Sci-Fi","Adventure","Drama"], director:"Denis Villeneuve", cast:["Timothée Chalamet","Rebecca Ferguson","Zendaya"], overview:"A noble family becomes embroiled in a war for control over the galaxy's most valuable asset while its heir becomes troubled by visions of a dark future.", emoji:"🏜️", trending:true, match:87, aiReason:"Visually stunning sci-fi epic — recommended based on your appreciation for world-building and atmosphere." },
-  { id:11, title:"The Godfather", year:1972, rating:9.2, genres:["Crime","Drama"], director:"Francis Ford Coppola", cast:["Marlon Brando","Al Pacino","James Caan"], overview:"The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son.", emoji:"🤵", trending:false, match:84, aiReason:"Arguably the greatest crime film ever made — essential viewing for any cinema enthusiast." },
-  { id:12, title:"Get Out", year:2017, rating:7.7, genres:["Horror","Thriller","Mystery"], director:"Jordan Peele", cast:["Daniel Kaluuya","Allison Williams","Bradley Whitford"], overview:"A young African-American visits his white girlfriend's parents for the weekend, where his uneasiness about their reception of him soon turns into something far more sinister.", emoji:"😨", trending:false, match:79, aiReason:"Sharp social horror with masterful tension — recommended for thriller fans seeking depth beyond jump scares." },
-  { id:13, title:"La La Land", year:2016, rating:8.0, genres:["Romance","Drama","Musical"], director:"Damien Chazelle", cast:["Ryan Gosling","Emma Stone","John Legend"], overview:"While navigating their careers in Los Angeles, a pianist and an actress fall in love while attempting to reconcile their aspirations for the future.", emoji:"🌅", trending:false, match:76, aiReason:"Beautiful musical romance with bittersweet emotional resonance — a modern classic." },
-  { id:14, title:"Spirited Away", year:2001, rating:8.6, genres:["Animation","Adventure","Fantasy"], director:"Hayao Miyazaki", cast:["Daveigh Chase","Suzanne Pleshette","Miyu Irino"], overview:"During her family's move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.", emoji:"🌊", trending:false, match:91, aiReason:"Masterpiece of animated storytelling — top recommendation for fans of imaginative, emotionally rich worlds." },
-  { id:15, title:"Knives Out", year:2019, rating:7.9, genres:["Mystery","Thriller","Comedy"], director:"Rian Johnson", cast:["Daniel Craig","Chris Evans","Ana de Armas"], overview:"A detective investigates the death of a patriarch of an eccentric, combative family.", emoji:"🔪", trending:false, match:83, aiReason:"Witty modern whodunit — excellent pacing and ensemble cast make this a crowd-pleaser." },
-  { id:16, title:"1917", year:2019, rating:8.3, genres:["Drama","Action","War"], director:"Sam Mendes", cast:["George MacKay","Dean-Charles Chapman","Mark Strong"], overview:"April 6th, 1917. Two British soldiers are given a seemingly impossible mission: deliver a message deep in enemy territory.", emoji:"🪖", trending:false, match:80, aiReason:"Technically groundbreaking single-shot war epic — immersive and emotionally powerful." },
-  { id:17, title:"Joker", year:2019, rating:8.4, genres:["Crime","Drama","Thriller"], director:"Todd Phillips", cast:["Joaquin Phoenix","Robert De Niro","Zazie Beetz"], overview:"The story of Arthur Fleck, a man disregarded by society, is not only a gritty character study but also a broader cautionary tale.", emoji:"🃏", trending:false, match:85, aiReason:"Dark psychological character study — pairs well with your interest in complex, morally ambiguous protagonists." },
-  { id:18, title:"Hereditary", year:2018, rating:7.3, genres:["Horror","Mystery","Drama"], director:"Ari Aster", cast:["Toni Collette","Milly Shapiro","Gabriel Byrne"], overview:"After the family matriarch passes away, a grieving family is haunted by tragic and disturbing occurrences.", emoji:"👁️", trending:false, match:72, aiReason:"Slow-burn psychological horror at its finest — recommended for fans who prefer dread over jump scares." },
-  { id:19, title:"Spider-Man: Into the Spider-Verse", year:2018, rating:8.4, genres:["Animation","Action","Sci-Fi"], director:"Rodney Rothman", cast:["Shameik Moore","Jake Johnson","Hailee Steinfeld"], overview:"Teen Miles Morales becomes the Spider-Man of his universe and must join with five spider-powered individuals from other dimensions.", emoji:"🕷️", trending:true, match:93, aiReason:"Revolutionary animation style meets heartfelt storytelling — highest-rated animated superhero film ever." },
-  { id:20, title:"Mad Max: Fury Road", year:2015, rating:8.1, genres:["Action","Adventure","Sci-Fi"], director:"George Miller", cast:["Tom Hardy","Charlize Theron","Nicholas Hoult"], overview:"In a post-apocalyptic wasteland, a woman rebels against a tyrannical ruler in search for her homeland with the aid of a group of female prisoners.", emoji:"🚗", trending:false, match:81, aiReason:"Non-stop visceral action with stunning practical effects — a modern action masterpiece." },
-  { id:21, title:"The Truman Show", year:1998, rating:8.2, genres:["Drama","Comedy","Sci-Fi"], director:"Peter Weir", cast:["Jim Carrey","Laura Linney","Ed Harris"], overview:"An insurance salesman discovers his whole life is actually a reality TV show.", emoji:"📺", trending:false, match:88, aiReason:"Philosophical gem disguised as a comedy — timeless exploration of reality, media, and freedom." },
-  { id:22, title:"Blade Runner 2049", year:2017, rating:8.0, genres:["Sci-Fi","Drama","Mystery"], director:"Denis Villeneuve", cast:["Ryan Gosling","Harrison Ford","Ana de Armas"], overview:"Young Blade Runner K's discovery of a long-buried secret leads him to track down former Blade Runner Rick Deckard.", emoji:"🌆", trending:false, match:86, aiReason:"Meditative neo-noir sci-fi — visually stunning with deep philosophical undertones." }
-];
+const API_BASE = 'http://127.0.0.1:5000/api';
+
+const GENRE_EMOJI = {
+  Action:'💥', 'Sci-Fi':'🚀', Drama:'🎭', Thriller:'🔪', Comedy:'😂', Horror:'👻',
+  Romance:'❤️', Animation:'🎨', Crime:'🕵️', Adventure:'🧭', Fantasy:'🐉', Mystery:'🔍',
+  War:'⚔️', History:'📜', Music:'🎵', Musical:'🎵', Biography:'📖', Family:'👪',
+  Sport:'🏅', Documentary:'🎥', Western:'🤠',
+};
+function genreEmoji(genres) {
+  return GENRE_EMOJI[genres && genres[0]] || '🎬';
+}
+
+function hashId(id) {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+let movieCache = {};
+function cacheMovies(list) {
+  list.forEach(m => movieCache[m.id] = m);
+  return list;
+}
+async function fetchMovie(id) {
+  if (movieCache[id]) return movieCache[id];
+  const res = await fetch(`${API_BASE}/movies/${id}`);
+  if (!res.ok) return null;
+  const m = await res.json();
+  movieCache[id] = m;
+  return m;
+}
 
 // ─────────────────────────────────────────────
 // STATE
@@ -493,54 +494,39 @@ let currentFilter = 'All';
 let currentSort = 'rating';
 let watchlist = JSON.parse(localStorage.getItem('cineai_watchlist') || '[]');
 let currentMovieId = null;
+let currentMovie = null;
 let searchQuery = '';
 
 // ─────────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────────
-function init() {
+async function init() {
   updateWLCount();
-  renderTrending();
-  renderTopRated();
-  renderAll();
+  await Promise.all([renderTrending(), renderTopRated(), renderAll()]);
 }
 
-function getFilteredMovies() {
-  let movies = [...MOVIES];
-  if (searchQuery) {
-    const q = searchQuery.toLowerCase();
-    movies = movies.filter(m =>
-      m.title.toLowerCase().includes(q) ||
-      m.genres.some(g => g.toLowerCase().includes(q)) ||
-      m.director.toLowerCase().includes(q) ||
-      m.cast.some(c => c.toLowerCase().includes(q))
-    );
-  }
-  if (currentFilter !== 'All') {
-    movies = movies.filter(m => m.genres.includes(currentFilter));
-  }
-  movies.sort((a, b) => {
-    if (currentSort === 'rating') return b.rating - a.rating;
-    if (currentSort === 'year') return b.year - a.year;
-    if (currentSort === 'title') return a.title.localeCompare(b.title);
-    if (currentSort === 'match') return b.match - a.match;
-    return 0;
-  });
-  return movies;
+async function fetchFilteredMovies() {
+  const params = new URLSearchParams({ sort: currentSort, limit: 60 });
+  if (searchQuery) params.set('q', searchQuery);
+  if (currentFilter !== 'All') params.set('genre', currentFilter);
+  const res = await fetch(`${API_BASE}/movies?${params}`);
+  return cacheMovies(await res.json());
 }
 
-function renderTrending() {
-  const trending = MOVIES.filter(m => m.trending).slice(0, 8);
+async function renderTrending() {
+  const res = await fetch(`${API_BASE}/movies/trending?limit=8`);
+  const trending = cacheMovies(await res.json());
   document.getElementById('trendingGrid').innerHTML = trending.map(movieCard).join('');
 }
 
-function renderTopRated() {
-  const top = [...MOVIES].sort((a,b) => b.rating - a.rating).slice(0, 8);
+async function renderTopRated() {
+  const res = await fetch(`${API_BASE}/movies/top-rated?limit=8`);
+  const top = cacheMovies(await res.json());
   document.getElementById('topRatedGrid').innerHTML = top.map(movieCard).join('');
 }
 
-function renderAll() {
-  const movies = getFilteredMovies();
+async function renderAll() {
+  const movies = await fetchFilteredMovies();
   const grid = document.getElementById('allMoviesGrid');
   const empty = document.getElementById('emptyState');
   const title = document.getElementById('allMoviesTitle');
@@ -561,19 +547,19 @@ function renderAll() {
 function movieCard(m) {
   const saved = watchlist.includes(m.id);
   return `
-    <div class="movie-card" onclick="openModal(${m.id})">
+    <div class="movie-card" onclick="openModal('${m.id}')">
       <div class="movie-poster-placeholder" style="background:${posterGradient(m.id)}">
-        ${m.emoji}
+        ${genreEmoji(m.genres)}
       </div>
       <div class="movie-badge">⭐ ${m.rating}</div>
-      <div class="match-badge">${m.match}% match</div>
+      <div class="match-badge">${m.score}% score</div>
       <div class="movie-info">
         <div class="movie-title">${m.title}</div>
-        <div class="movie-meta"><span>${m.year}</span><span>${m.director}</span></div>
-        <div class="movie-genres">${m.genres.slice(0,2).map(g => `<span class="genre-tag">${g}</span>`).join('')}</div>
+        <div class="movie-meta"><span>${m.year ?? '—'}</span><span>${m.director || 'Unknown'}</span></div>
+        <div class="movie-genres">${m.genres.slice(0,3).map(g => `<span class="genre-tag">${g}</span>`).join('')}</div>
         <div class="movie-actions" onclick="event.stopPropagation()">
-          <button class="btn-watch" onclick="openModal(${m.id})">▶ Details</button>
-          <button class="btn-save ${saved ? 'saved' : ''}" id="saveBtn${m.id}" onclick="toggleSave(${m.id}, event)">${saved ? '★' : '☆'}</button>
+          <button class="btn-watch" onclick="openModal('${m.id}')">▶ Details</button>
+          <button class="btn-save ${saved ? 'saved' : ''}" id="saveBtn${m.id}" onclick="toggleSave('${m.id}', event)">${saved ? '★' : '☆'}</button>
         </div>
       </div>
     </div>`;
@@ -586,7 +572,7 @@ function posterGradient(id) {
     'linear-gradient(135deg,#1a1500,#3d3000)','linear-gradient(135deg,#1a0a2e,#3d1a5c)',
     'linear-gradient(135deg,#001a2e,#003d5c)','linear-gradient(135deg,#2e1a00,#5c3a00)',
   ];
-  return palettes[id % palettes.length];
+  return palettes[hashId(String(id)) % palettes.length];
 }
 
 // ─────────────────────────────────────────────
@@ -603,6 +589,7 @@ function filterGenre(genre, el) {
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   el.classList.add('active');
   renderAll();
+  document.getElementById('all-movies').scrollIntoView({ behavior: 'smooth' });
 }
 
 function sortMovies(val) {
@@ -623,21 +610,20 @@ function showAll() {
 // ─────────────────────────────────────────────
 // MODAL
 // ─────────────────────────────────────────────
-function openModal(id) {
-  const m = MOVIES.find(x => x.id === id);
+async function openModal(id) {
+  const m = await fetchMovie(id);
   if (!m) return;
   currentMovieId = id;
-  document.getElementById('modalPoster').innerHTML = `<span style="font-size:3.5rem">${m.emoji}</span>`;
+  currentMovie = m;
+  document.getElementById('modalPoster').innerHTML = `<span style="font-size:3.5rem">${genreEmoji(m.genres)}</span>`;
   document.getElementById('modalPoster').style.background = posterGradient(id);
   document.getElementById('modalTitle').textContent = m.title;
-  document.getElementById('modalMeta').innerHTML = `<span>📅 ${m.year}</span><span>🎬 ${m.director}</span><span>⏱ ~${110 + (id*7)%50} min</span>`;
-  document.getElementById('modalRating').innerHTML = `⭐ ${m.rating} <span style="color:var(--muted);font-size:0.8rem;font-weight:400">/ 10 &nbsp;•&nbsp; ${m.match}% AI match</span>`;
+  const runtime = m.runtime_minutes ? `⏱ ${m.runtime_minutes} min` : '';
+  document.getElementById('modalMeta').innerHTML = `<span>📅 ${m.year ?? '—'}</span><span>🎬 ${m.director || 'Unknown'}</span><span>${runtime}</span>`;
+  document.getElementById('modalRating').innerHTML = `⭐ ${m.rating} <span style="color:var(--muted);font-size:0.8rem;font-weight:400">/ 10 &nbsp;•&nbsp; ${m.score} score (vote-weighted)</span>`;
   document.getElementById('modalGenres').innerHTML = m.genres.map(g => `<span class="genre-tag">${g}</span>`).join('');
-  document.getElementById('modalOverview').textContent = m.overview;
-  document.getElementById('modalCast').innerHTML = m.cast.map(c => `<span class="cast-chip">👤 ${c}</span>`).join('');
-  const aiBox = document.getElementById('modalAiReason');
-  document.getElementById('aiReasonText').textContent = m.aiReason;
-  aiBox.style.display = 'block';
+  document.getElementById('modalDetails').textContent =
+    `${m.votes.toLocaleString()} IMDb votes. Plot synopsis and cast aren't in this dataset yet — coming in a future update.`;
   const saved = watchlist.includes(id);
   const btn = document.getElementById('modalSaveBtn');
   btn.textContent = saved ? '★ Saved' : '+ Watchlist';
@@ -669,8 +655,8 @@ function saveFromModal() {
 }
 
 function shareMovie() {
-  const m = MOVIES.find(x => x.id === currentMovieId);
-  if (navigator.clipboard) navigator.clipboard.writeText(`Check out "${m.title}" (${m.rating}⭐) on CineAI!`);
+  if (!currentMovie) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(`Check out "${currentMovie.title}" (${currentMovie.rating}⭐) on CineAI!`);
   showToast('⬆', 'Link copied to clipboard!');
 }
 
@@ -697,19 +683,17 @@ function updateWLCount() {
 }
 
 function refreshSaveBtns() {
-  MOVIES.forEach(m => {
-    const btn = document.getElementById(`saveBtn${m.id}`);
-    if (btn) {
-      const saved = watchlist.includes(m.id);
-      btn.classList.toggle('saved', saved);
-      btn.textContent = saved ? '★' : '☆';
-    }
+  document.querySelectorAll('[id^="saveBtn"]').forEach(btn => {
+    const id = btn.id.slice('saveBtn'.length);
+    const saved = watchlist.includes(id);
+    btn.classList.toggle('saved', saved);
+    btn.textContent = saved ? '★' : '☆';
   });
   renderWatchlistPanel();
 }
 
-function openWatchlist() {
-  renderWatchlistPanel();
+async function openWatchlist() {
+  await renderWatchlistPanel();
   document.getElementById('watchlistPanel').classList.add('open');
   document.getElementById('overlayBg').classList.add('show');
   document.body.style.overflow = 'hidden';
@@ -721,22 +705,21 @@ function closeWatchlist() {
   document.body.style.overflow = '';
 }
 
-function renderWatchlistPanel() {
+async function renderWatchlistPanel() {
   const container = document.getElementById('watchlistItems');
   if (watchlist.length === 0) {
     container.innerHTML = '<div class="wl-empty">Your watchlist is empty.<br>Save movies to watch later!</div>';
     return;
   }
-  container.innerHTML = watchlist.map(id => {
-    const m = MOVIES.find(x => x.id === id);
-    if (!m) return '';
+  const movies = await Promise.all(watchlist.map(fetchMovie));
+  container.innerHTML = movies.filter(Boolean).map(m => {
     return `<div class="watchlist-item">
-      <div class="wl-poster" style="background:${posterGradient(id)}">${m.emoji}</div>
+      <div class="wl-poster" style="background:${posterGradient(m.id)}">${genreEmoji(m.genres)}</div>
       <div class="wl-info">
         <div class="wl-title">${m.title}</div>
-        <div class="wl-meta">⭐ ${m.rating} • ${m.year}</div>
+        <div class="wl-meta">⭐ ${m.rating} • ${m.year ?? '—'}</div>
       </div>
-      <button class="wl-remove" onclick="toggleSave(${id})" title="Remove">✕</button>
+      <button class="wl-remove" onclick="toggleSave('${m.id}')" title="Remove">✕</button>
     </div>`;
   }).join('');
 }
@@ -757,28 +740,24 @@ function showToast(icon, msg) {
 // ─────────────────────────────────────────────
 // AI ASSISTANT
 // ─────────────────────────────────────────────
-const AI_RESPONSES = {
-  "sci-fi": ["Interstellar","Dune","Blade Runner 2049","Everything Everywhere All at Once","Inception"],
-  "action": ["Mad Max: Fury Road","The Dark Knight","Avengers: Endgame","Spider-Man: Into the Spider-Verse"],
-  "horror": ["Get Out","Hereditary"],
-  "romantic": ["La La Land"],
-  "animated": ["Spirited Away","Spider-Man: Into the Spider-Verse"],
-  "thriller": ["Knives Out","Parasite","Joker","1917","Get Out"],
-  "classic": ["The Godfather","The Shawshank Redemption","Pulp Fiction","The Truman Show"],
-  "nolan": ["Inception","Interstellar","The Dark Knight","Oppenheimer"],
-  "crime": ["Pulp Fiction","The Godfather","Knives Out","Parasite"],
-  "drama": ["Parasite","Oppenheimer","1917","The Shawshank Redemption"],
+const KEYWORD_GENRE = {
+  'sci-fi': 'Sci-Fi', 'scifi': 'Sci-Fi', 'space': 'Sci-Fi',
+  'action': 'Action',
+  'horror': 'Horror', 'scary': 'Horror',
+  'romantic': 'Romance', 'romance': 'Romance', 'love': 'Romance',
+  'animated': 'Animation', 'animation': 'Animation',
+  'mind-bending': 'Thriller', 'twist': 'Thriller', 'thriller': 'Thriller',
+  'crime': 'Crime',
+  'drama': 'Drama',
+  'comedy': 'Comedy', 'funny': 'Comedy', 'feel good': 'Comedy', 'happy': 'Comedy',
 };
 
-function matchAI(prompt) {
+function keywordGenre(prompt) {
   const p = prompt.toLowerCase();
-  for (const [key, titles] of Object.entries(AI_RESPONSES)) {
-    if (p.includes(key) || p.includes(key.slice(0,-1))) return { key, titles };
+  for (const [key, genre] of Object.entries(KEYWORD_GENRE)) {
+    if (p.includes(key)) return genre;
   }
-  if (p.includes('inception') || p.includes('mind') || p.includes('twist')) return { key: 'mind-bending', titles: AI_RESPONSES['thriller'] };
-  if (p.includes('feel good') || p.includes('happy') || p.includes('comedy')) return { key: 'comedy', titles: ["Everything Everywhere All at Once","Knives Out","The Truman Show","La La Land"] };
-  if (p.includes('war') || p.includes('historical')) return { key: 'war/history', titles: ["1917","Oppenheimer","The Dark Knight"] };
-  return { key: 'general', titles: ["Inception","Parasite","The Dark Knight","Interstellar","Knives Out"] };
+  return null;
 }
 
 async function askAI() {
@@ -789,20 +768,23 @@ async function askAI() {
   resultEl.innerHTML = '<span class="ai-typing">Analyzing your request</span>';
   resultEl.classList.add('show');
 
-  await new Promise(r => setTimeout(r, 1200));
+  const genre = keywordGenre(prompt);
+  const params = new URLSearchParams({ sort: 'match', limit: 4 });
+  if (genre) params.set('genre', genre);
+  const res = await fetch(`${API_BASE}/movies?${params}`);
+  const picked = cacheMovies(await res.json());
 
-  const { key, titles } = matchAI(prompt);
-  const picked = MOVIES.filter(m => titles.includes(m.title)).slice(0, 4);
-
-  let html = `<strong style="color:var(--accent2)">✦ CineAI recommends for "${prompt}":</strong><br><br>`;
+  let html = genre
+    ? `<strong style="color:var(--accent2)">✦ Matched "${genre}" from your prompt — top picks:</strong><br><br>`
+    : `<strong style="color:var(--accent2)">✦ No specific genre keyword detected — here are our top overall picks:</strong><br><br>`;
   if (picked.length === 0) {
-    html += `Based on your request, I'd suggest exploring our <strong>Top Rated</strong> section — every film there has been curated by our AI engine. Try searching a specific genre or mood!`;
+    html += `No matches found — try a keyword like "sci-fi", "comedy", or "horror".`;
   } else {
     html += picked.map((m, i) =>
-      `<strong>${i+1}. ${m.emoji} ${m.title}</strong> (${m.year}) — ⭐ ${m.rating} — ${m.genres.join(', ')}<br><em style="color:var(--muted);font-size:0.82rem">${m.aiReason}</em>`
+      `<strong>${i+1}. ${genreEmoji(m.genres)} ${m.title}</strong> (${m.year ?? '—'}) — ⭐ ${m.rating} — ${m.genres.join(', ')}`
     ).join('<br><br>');
   }
-  html += `<br><br><span style="color:var(--muted);font-size:0.8rem">Click any movie above to explore details, or try another prompt for different picks.</span>`;
+  html += `<br><br><span style="color:var(--muted);font-size:0.8rem">This matches keywords to genres, not a personalized model yet. Try another prompt for different picks.</span>`;
   resultEl.innerHTML = html;
 }
 
